@@ -118,3 +118,18 @@ The vulnerability can be demonstrated by logging in to Bob's account with Edge a
 
 The fix is replace the vulnerable SESSION_ENGINE setting in `server/config/settings.py` line 57 with the commented, secure version at line 59. This line 59 is Django's standard session engine that generates unpredictable session id's instead of 0,1,2, etc. This makes guessing another user's session ID impossible.
 
+## Flaw A09  Security Logging and Monitoring Failures
+
+Sources:
+
+server/pages/views.py: transferView
+
+server/config/urls.py: login endpoint
+
+server/pages/models.py: AuditEvent
+
+The app doesn't record money transfers or failed login attempts in the audit log. Although an AuditEvent model and an administrator-only event history page are implemented, these security-relevant events are not saved to the database (This is a security monitoring vulnerability because administrators cannot reliably review suspicious financial activity or investigate repeated unsuccessful authentication attempts using the application's audit history).
+
+To demonstrate the issue, log in as Bob and transfer 10 EUR to Alice. Log out and attempt to log in using an incorrect password. Then log in as the administrator and open /audit/. The page displays "No events" because neither the successful transfer nor the failed login attempt was recorded.
+
+To fix the flaw, In `server/pages/views.py`, a commented fix uses AuditEvent.objects.create() to record successful transfers. The audit entry should be created inside the same database transaction as the balance changes. Another commented fix connects to Django's user_login_failed signal to record unsuccessful authentication attempts. After enabling these fixes, the administrator's log-page works. The records identify the event type, username and timestamp, with additional transaction details.
