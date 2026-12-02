@@ -69,11 +69,11 @@ Users can see other users’ bank balance by changing the user-parameter in url 
 
 In `index.html`, the server should determine the sender by using request.user, not the client side. Hence, the fix is to remove `from_user` -input from line 39 (in index.html). Now one cannot change the `from_user`-value via browser's developer tools. Following fixes with `transferView` is related to this. 
 
-In `views.py`, both `balanceView`- and `transferView`-functions need fixes. First `balanceview`: By changing the line 21 with commented line 24, the user cannot see others’ balances anymore with url-hacking ( = .../balance/?=user='otheruser'). By replacing line 27 with commented line 31 the user can only access their own account. Changes to `transferView`: The sender account is determined by client side at line 51. By replacing this with commented line 55 fixes the issue. In addition, line 72 has a flaw that doesn't ensure the account is user's own. By replacing it with commented line 76 fixes it by ensuring that only an authenticated user can access the view. After these fixes one cannot access other's balance via url or developer tools.
+In `views.py`, both `balanceView`- and `transferView`-functions need fixes. First `balanceview`: By changing the line 21 with commented line 24, the user cannot see others’ balances anymore with url-hacking ( = .../balance/?=user=otheruser). By replacing line 27 with commented line 31 the user can only access their own account. Changes to `transferView`: The sender account is determined by client side at line 51. By replacing this with commented line 55 fixes the issue. In addition, line 72 has a flaw that doesn't ensure the account is user's own. By replacing it with commented line 76 fixes it by ensuring that only an authenticated user can access the view. After these fixes one cannot access other's balance via url or developer tools.
 
 Relevant screenshots: "A01 Logged in as Bob" shows the initial state when Bob has signed in to his account. When logged in, Bob can type ".../balance/?user=alice" into url and get the view that is seen with screenshot "A01 Access to Alice's balance via Bob's account".
 
-## Flaw A02 - Cryptographic Failure
+## Flaw A02 - Cryptographic Failures
 
 Sources:
 
@@ -102,7 +102,7 @@ The fix is to replace these lines with commented lines from 116 to 119. The user
 
 The initial vulnerability can be seen at the screenshot "A03 SQL Injection". 
 
-## Flaw A07 Identification and Authentification Failures
+## Flaw A07 Identification and Authentication Failures
 
 Sources:
 
@@ -114,7 +114,7 @@ The application uses a custom session engine that generates predictable session 
 
 The vulnerability can be demonstrated by logging in to Bob's account with Edge and into Alice's account with Chrome. The Screenshot `A07 Predictable sessionid` shows the situation where both accounts are logged into, with developer view (F12 showing the 'application'-site). As these sessions are currently running, one can for example double click Bob's side of developer view, and change the sessionid from value 'session-0' to 'session-1'. Now, typing 'http://127.0.0.1:8000/balance/' as url, Bob can see Alice's balance. 
 
-The fix is replace the vulnerable SESSION_ENGINE setting in `server/config/settings.py` line 57 with the commented, secure version at line 59. This line 59 is Django's standard session engine that generates unpredictable session id's instead of 0,1,2, etc. This makes guessing another user's session ID practically impossible.
+The fix is to replace the vulnerable SESSION_ENGINE setting in `server/config/settings.py` line 57 with the commented, secure version at line 59. This line 59 is Django's standard session engine that generates unpredictable session id's instead of 0,1,2, etc. This makes guessing another user's session ID practically impossible.
 
 To make sure the old session id's do not stay after making the fixes, run following line at shell:
 
@@ -124,12 +124,9 @@ To make sure the old session id's do not stay after making the fixes, run follow
 
 Sources:
 
-https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L16
+[server/pages/views.py: login endpoint Line 16](https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L16)
 
 [server/pages/views.py: transferView Line 107](https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L107)
-
-[server/config/urls.py: login endpoint Line 16](https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L16)
-
 
 The app doesn't record money transfers or failed login attempts in the audit log. Although an AuditEvent model and an administrator-only event history page are implemented, these security-relevant events are not saved to the database (This is a security monitoring vulnerability because administrators cannot reliably review suspicious financial activity or investigate repeated unsuccessful authentication attempts using the application's audit history). This initial state after events can be seen from screenshot `A09 Event logger not logging`.
 

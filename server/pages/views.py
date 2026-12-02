@@ -12,8 +12,7 @@ from django.dispatch import receiver
 
 # A09 Security Logging and Monitoring Failures:
 # Failed login attempts are not recorded in AuditEvent. This makes repeated authentication attacks harder to investigate.
-
-# A09 FIX
+# FIX
 # @receiver(user_login_failed)
 # def log_failed_login(sender, credentials, request, **kwargs):
 #     username = credentials.get('username', 'unknown')
