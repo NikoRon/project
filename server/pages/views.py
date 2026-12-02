@@ -101,16 +101,18 @@ def transferView(request):
             source.save(update_fields=['balance'])
             destination.save(update_fields=['balance'])
 
+            # A09 Security Logging and Monitoring Failures:
+            # Successful transfers are not recorded in the audit log. This makes it difficult to investigate suspicious transactions.
+            # AuditEvent.objects.create(
+            #     username=request.user.username,
+            #     event='TRANSFER_SUCCESS',
+            #     details=f'{from_username} -> {to_username}: {amount} EUR'
+            # )
+
     except Account.DoesNotExist:
         return HttpResponseBadRequest('Unknown account')
 
-    # A09 Security Logging and Monitoring Failures:
-    # Successful transfers are not recorded in the audit log. This makes it difficult to investigate suspicious transactions.
-    # AuditEvent.objects.create(
-    #     username=request.user.username,
-    #     event='TRANSFER_SUCCESS',
-    #     details=f'{from_username} -> {to_username}: {amount} EUR'
-    # )
+
     messages.success(request, 'Transfer completed.')
     return redirect('home')
     

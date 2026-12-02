@@ -7,7 +7,7 @@
     <p>Transaction history</p>
     <ul>
         {% for event in events %}
-            <li>{{ event.created_at }} – {{ event.username }} – {{ event.event }}</li>
+            <li>{{ event.created_at }} – {{ event.username }} – {{ event.event }} – {{ event.details }}</li>
         {% empty %}
             <li>No events.</li>
         {% endfor %}

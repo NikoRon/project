@@ -1,11 +1,11 @@
 # MOOC Cybersecurity project software - 5 flaws and their fixes
 
-This Django-app is based on part2-13.sessionhijack -task, as it provides a good basis for the software. This is simple "banking"-app where one can log in to their account and transfer money to other, within their account's amount of course. The fixes for these flaws are commented out inside the code. By making these commented changes to the files, the flaws are fixed.
+This Django-app is based on part2-13.sessionhijack -task, as it provides a good basis for the software. This is a simple "banking"-app where one can log in to their account and transfer money to other, within their account's amount of course. The fixes for these flaws are commented out inside the code. By making these commented changes to the files, the flaws are fixed.
 
 ### Initial adjustments:
 1. Install new (enough) Python and Django (make sure they work together)
 2. Unzip the file and copy the path of manage.py
-3. Run the followin lines:
+3. Run the following lines:
 
 ```Powershell
 python manage.py makemigrations
@@ -69,9 +69,7 @@ Users can see other users’ bank balance by changing the user-parameter in url 
 
 In `index.html`, the server should determine the sender by using request.user, not the client side. Hence, the fix is to remove `from_user` -input from line 39 (in index.html). Now one cannot change the `from_user`-value via browser's developer tools. Following fixes with `transferView` is related to this. 
 
-In `views.py`, both `balanceView`- and `transferView`-functions need fixes. First `balanceview`: By changing the line 21 with commented line 24, the user cannot see others’ balances anymore with url-hacking ( = .../balance/?=user='otheruser'). By replacing line 27 with commented line 31 the user can only access ther own account. Changes to `transferView`: The sender account it determined by client side at line 51. By replacing this with commented line 55 fixes the issue. In addition, line 72 has a flaw that doesn't ensure the account is user's own. By replacing it with commented line 76 fixes it by ensuring that only an authenticated user can access the view. After these fixes one cannot access other's balance via url or developer tools.
-
-
+In `views.py`, both `balanceView`- and `transferView`-functions need fixes. First `balanceview`: By changing the line 21 with commented line 24, the user cannot see others’ balances anymore with url-hacking ( = .../balance/?=user='otheruser'). By replacing line 27 with commented line 31 the user can only access their own account. Changes to `transferView`: The sender account is determined by client side at line 51. By replacing this with commented line 55 fixes the issue. In addition, line 72 has a flaw that doesn't ensure the account is user's own. By replacing it with commented line 76 fixes it by ensuring that only an authenticated user can access the view. After these fixes one cannot access other's balance via url or developer tools.
 
 Relevant screenshots: "A01 Logged in as Bob" shows the initial state when Bob has signed in to his account. When logged in, Bob can type ".../balance/?user=alice" into url and get the view that is seen with screenshot "A01 Access to Alice's balance via Bob's account".
 
@@ -98,7 +96,7 @@ Source:
 
 https://github.com/NikoRon/project/blob/8b7f52363ccb457c3600f6359124e9ca91a54ea2/server/pages/views.py#L107
 
-The customer search function uses raw SQL and inserts the user's input directly into the query string. The vulnerable code is between lines 107 and 111. Because the input is not parameterized, a user can manipulate the SQL query by entering SQL syntax into the search field. Bntering "' OR 1=1 --", one can modify the query's condition and return other usernames instead of only the requested account.
+The customer search function uses raw SQL and inserts the user's input directly into the query string. The vulnerable code is between lines 107 and 111. Because the input is not parameterized, a user can manipulate the SQL query by entering SQL syntax into the search field. By entering "' OR 1=1 --", one can modify the query's condition and return other usernames instead of only the requested account.
 
 The fix is to replace these lines with commented lines from 116 to 119. The username is now passed to the database as a parameter rather than being directly concatenated into the SQL statement. This prevents the input from being interpreted as executable SQL code.
 
@@ -116,7 +114,11 @@ The application uses a custom session engine that generates predictable session 
 
 The vulnerability can be demonstrated by logging in to Bob's account with Edge and into Alice's account with Chrome. The Screenshot `A07 Predictable sessionid` shows the situation where both accounts are logged into, with developer view (F12 showing the 'application'-site). As these sessions are currently running, one can for example double click Bob's side of developer view, and change the sessionid from value 'session-0' to 'session-1'. Now, typing 'http://127.0.0.1:8000/balance/' as url, Bob can see Alice's balance. 
 
-The fix is replace the vulnerable SESSION_ENGINE setting in `server/config/settings.py` line 57 with the commented, secure version at line 59. This line 59 is Django's standard session engine that generates unpredictable session id's instead of 0,1,2, etc. This makes guessing another user's session ID impossible.
+The fix is replace the vulnerable SESSION_ENGINE setting in `server/config/settings.py` line 57 with the commented, secure version at line 59. This line 59 is Django's standard session engine that generates unpredictable session id's instead of 0,1,2, etc. This makes guessing another user's session ID practically impossible.
+
+To make sure the old session id's do not stay after making the fixes, run following line at shell:
+
+`python manage.py shell -c "from django.contrib.sessions.models import Session; Session.objects.all().delete()"`
 
 ## Flaw A09  Security Logging and Monitoring Failures
 
@@ -129,8 +131,8 @@ https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574
 [server/config/urls.py: login endpoint Line 16](https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L16)
 
 
-The app doesn't record money transfers or failed login attempts in the audit log. Although an AuditEvent model and an administrator-only event history page are implemented, these security-relevant events are not saved to the database (This is a security monitoring vulnerability because administrators cannot reliably review suspicious financial activity or investigate repeated unsuccessful authentication attempts using the application's audit history).
+The app doesn't record money transfers or failed login attempts in the audit log. Although an AuditEvent model and an administrator-only event history page are implemented, these security-relevant events are not saved to the database (This is a security monitoring vulnerability because administrators cannot reliably review suspicious financial activity or investigate repeated unsuccessful authentication attempts using the application's audit history). This initial state after events can be seen from screenshot `A09 Event logger not logging`.
 
 To demonstrate the issue, log in as Bob and transfer 10 EUR to Alice. Log out and attempt to log in using an incorrect password. Then log in as the administrator and open /audit/. The page displays "No events" because neither the successful transfer nor the failed login attempt was recorded.
 
-To fix the flaw, In `server/pages/views.py`, a commented fix uses AuditEvent.objects.create() to record successful transfers. The audit entry should be created inside the same database transaction as the balance changes. Another commented fix (line 16)connects to Django's user_login_failed signal to record unsuccessful authentication attempts. After enabling these fixes, the administrator's log-page works. The records identify the event type, username and timestamp, with additional transaction details.
+To fix the flaw, In `server/pages/views.py`, a commented fix (line 107) uses AuditEvent.objects.create() to record successful transfers. The audit entry should be created inside the same database transaction as the balance changes. Another commented fix (line 13) connects to Django's user_login_failed signal to record unsuccessful authentication attempts. After enabling these fixes, the administrator's log-page works. The records identify the event type, username and timestamp, with additional transaction details.
