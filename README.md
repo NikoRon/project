@@ -122,14 +122,15 @@ The fix is replace the vulnerable SESSION_ENGINE setting in `server/config/setti
 
 Sources:
 
+[server/pages/views.py: Line 16] (https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L16)
+
 [server/pages/views.py: transferView Line 107](https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L107)
 
 [server/config/urls.py: login endpoint Line 16](https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L16)
 
-[server/pages/models.py: AuditEvent Line 16](https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L16)
 
 The app doesn't record money transfers or failed login attempts in the audit log. Although an AuditEvent model and an administrator-only event history page are implemented, these security-relevant events are not saved to the database (This is a security monitoring vulnerability because administrators cannot reliably review suspicious financial activity or investigate repeated unsuccessful authentication attempts using the application's audit history).
 
 To demonstrate the issue, log in as Bob and transfer 10 EUR to Alice. Log out and attempt to log in using an incorrect password. Then log in as the administrator and open /audit/. The page displays "No events" because neither the successful transfer nor the failed login attempt was recorded.
 
-To fix the flaw, In `server/pages/views.py`, a commented fix uses AuditEvent.objects.create() to record successful transfers. The audit entry should be created inside the same database transaction as the balance changes. Another commented fix connects to Django's user_login_failed signal to record unsuccessful authentication attempts. After enabling these fixes, the administrator's log-page works. The records identify the event type, username and timestamp, with additional transaction details.
+To fix the flaw, In `server/pages/views.py`, a commented fix uses AuditEvent.objects.create() to record successful transfers. The audit entry should be created inside the same database transaction as the balance changes. Another commented fix (line 16)connects to Django's user_login_failed signal to record unsuccessful authentication attempts. After enabling these fixes, the administrator's log-page works. The records identify the event type, username and timestamp, with additional transaction details.
