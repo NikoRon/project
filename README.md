@@ -122,11 +122,11 @@ The fix is replace the vulnerable SESSION_ENGINE setting in `server/config/setti
 
 Sources:
 
-server/pages/views.py: transferView
+[server/pages/views.py: transferView Line 107](https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L107)
 
-server/config/urls.py: login endpoint
+[server/config/urls.py: login endpoint Line 16](https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L16)
 
-server/pages/models.py: AuditEvent
+[server/pages/models.py: AuditEvent Line 16](https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L16)
 
 The app doesn't record money transfers or failed login attempts in the audit log. Although an AuditEvent model and an administrator-only event history page are implemented, these security-relevant events are not saved to the database (This is a security monitoring vulnerability because administrators cannot reliably review suspicious financial activity or investigate repeated unsuccessful authentication attempts using the application's audit history).
 
