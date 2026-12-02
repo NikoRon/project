@@ -122,7 +122,7 @@ The fix is replace the vulnerable SESSION_ENGINE setting in `server/config/setti
 
 Sources:
 
-[server/pages/views.py: Line 16] (https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L16)
+https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L16
 
 [server/pages/views.py: transferView Line 107](https://github.com/NikoRon/project/blob/b3d8c89e9f8d1cb4cab4a9c6423ee164e603a574/server/pages/views.py#L107)
 
