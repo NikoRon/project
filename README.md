@@ -31,16 +31,6 @@ Only admin has access to event history from `/audit/`.
 
 The folder `Screenshots` contains relevant screenshots. Explanations for all photos are given in this readme.
 
-## Overview on the five Flaws from OWASP 2021.
-
-| OWASP 2021 | Where flaws? | What happens? |
-| --- | --- | --- |
-| **A01 Broken Access Control** | `server/pages/views.py`: `balanceView` and `transferView` | Bob can see Alice's amount by changing the `user`-parameter. The Transfer `from_user` comes from the client without checking the permission. |
-| **A02 Cryptographic Failures** | `server/pages/models.py`: `Account.card_pin` | Card PIN is stored in the database as such. One can find it from the SQLite-database. |
-| **A03 Injection** | `server/pages/views.py`: `searchView` | `username` can be used to get data with SQL-Injection. |
-| **A07 Identification and Authentication Failures** | `server/config/simplesession.py`: `server/config/settings.py` | Session ID is accessible and easily iterated (`session-0`, `session-1`, etc.). |
-| **A09 Security Logging and Monitoring Failures** | `server/pages/views.py` and `/login/` | Event history is not working, no `AuditEvent`-logs. Admin's `/audit/` remains empty. |
-
 ### Examples for demonstrating vulnerabilities
 
 - A01: Log in as Bob and open `/balance/?user=alice`.
