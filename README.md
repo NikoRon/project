@@ -1,6 +1,6 @@
 # MOOC Cybersecurity project software - 5 flaws and their fixes
 
-This Django-app is based on part2-13.sessionhijack -task, as it provides a good basis for the software. This is a simple "banking"-app where one can log in to their account and transfer money to other, within their account's amount of course. The fixes for these flaws are commented out inside the code. By making these commented changes to the files, the flaws are fixed.
+This Django-app is based on part2-13.sessionhijack -task, as it provides a good basis for the software. This is a simple "banking"-app where one can log in to their account and transfer money to other, within their account's amount of course. The fixes for these flaws are commented out inside the code. By making these commented changes to the files, the flaws are fixed. AI has helped me with syntax-issues (important to clarify).
 
 ### Initial adjustments:
 1. Install new (enough) Python and Django (make sure they work together)
@@ -97,7 +97,7 @@ https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5
 
 https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/config/settings.py#L55-L59
 
-The application uses a custom session engine that generates predictable session identifiers such as session-0, session-1, and session-2. This is an authentication vulnerability because an attacker can easily guess another user's session ID and impersonate that user without knowing their password. This generator is the page `simplesession.py`.
+The application uses a custom session engine (`simplesession.py`) that generates predictable session identifiers such as session-0, session-1, and session-2. This is an authentication vulnerability because an attacker can easily guess another user's session ID and impersonate that user without knowing their password.
 
 The vulnerability can be demonstrated by logging in to Bob's account with Edge and into Alice's account with Chrome. The Screenshot `A07 Predictable sessionid` shows the situation where both accounts are logged into, with developer view (F12 showing the 'application'-site). As these sessions are currently running, one can for example double click Bob's side of developer view, and change the sessionid from value 'session-0' to 'session-1'. Now, typing 'http://127.0.0.1:8000/balance/' as url, Bob can see Alice's balance. 
 
