@@ -56,14 +56,10 @@ The folder `Screenshots` contains relevant screenshots. Explanations for all pho
 
 Sources of flaw:
 
-Index.html:
 https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/pages/templates/pages/index.html#L33-L39
 
-and views.py:
-balanceView:
 https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/pages/views.py#L34-L46
 
-transferView:
 https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/pages/views.py#L64-L91
 
 Users can see other users’ bank balance by changing the user-parameter in url directly. The access control is not done on server-side. These flaws are found in index.html and views.py. 
@@ -78,11 +74,9 @@ Relevant screenshots: "A01 Logged in as Bob" shows the initial state when Bob ha
 
 Sources:
 
-seed_demo.py:
 https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/pages/management/commands/seed_demo.py#L35-L44
 (as well as uncomment the line 9!)
 
-models.py:
 https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/pages/models.py#L9-L16
 
 Screenshot `A02 PIN accessed via powershell` demonstrates the initial flaw before fixes are applied.
@@ -109,9 +103,9 @@ The initial vulnerability can be seen at the screenshot "A03 SQL Injection" and 
 
 Sources:
 
-[server/config/simplesession.py](https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/config/simplesession.py#L4-L19)
+https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/config/simplesession.py#L4-L19
 
-[server/config/settings.py](https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/config/settings.py#L55-L59)
+https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/config/settings.py#L55-L59
 
 The application uses a custom session engine that generates predictable session identifiers such as session-0, session-1, and session-2. This is an authentication vulnerability because an attacker can easily guess another user's session ID and impersonate that user without knowing their password. This generator is the page `simplesession.py`.
 
@@ -129,9 +123,9 @@ The fixed/cryptographed sessionIDs can be seen from the screenshot "A07 SessionI
 
 Sources:
 
-[server/pages/views.py: login endpoint Line 16](https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/pages/views.py#L13-L24)
+https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/pages/views.py#L13-L24
 
-[server/pages/views.py: transferView Line 109] (https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/pages/views.py#L103-L109)
+https://github.com/NikoRon/project/blob/16920ffd660ebee7fbf3f2bb3c3aa3157d86b3f5/server/pages/views.py#L103-L109
 
 The app doesn't record money transfers or failed login attempts in the audit log. Although an AuditEvent model and an administrator-only event history page are implemented, these security-relevant events are not saved to the database (This is a security monitoring vulnerability because administrators cannot reliably review suspicious financial activity or investigate repeated unsuccessful authentication attempts using the application's audit history). This initial state after events can be seen from screenshot `A09 Event logger not logging`.
 
